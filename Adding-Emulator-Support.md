@@ -1,5 +1,5 @@
 # Introduction
-Since v1.1 you're able to (relatively) easily create your own profiles for various emulators that are not supported by default rather than having to rely on me to maybe eventually make them.
+Since v1.1 you're able to (relatively) easily add support for emulators which are not supported by default, rather than having to rely on me to maybe eventually make them.
 
 This program has a lot of dodgy code because I used it as an educational project where I tested new programming techniques I was learning at the time and underestimated the amount of data entry involved. So pre-v1.1 it was near impossible to figure out how to create a hard-coded profile unless you're me.
 
@@ -87,6 +87,8 @@ Duplicate names and DB versions are fine since the application selects the profi
 
 `<TrinityItem>` indicates that it will use information from the Item Creator tab.
 
+You don't have to support all the tabs. If a tab is not supported, the user will simply receive an error explaining that this is not implemented yet.
+
 **Database Table**
 
 `<Table Name="creature_template">`
@@ -98,6 +100,7 @@ You can have multiple `Table`s as this is required for some values on some emula
 **User-input values**
 
 `<entry>{Id}</entry>` 
+
 `<entry>` indicates the name of the database column.
 `{Id}` indicates that will use the user-input value corresponding with the value binding that conforms to the key Id. 
 
@@ -115,7 +118,37 @@ You can find a list of these value bindings below.
 
 A string constant would look like this: `<Name>Every Item Has This Name LOL</Name>` 
 
+Constants are distinguishable from user-input values by their lack of `{}`.
 
+
+# Creating an emulator profile
+This is where the boring data-entry work comes in. I'll explain the approach I usually take.
+1. **Open your preferred database editor.** For this tutorial I'll be using [HeidiSQL](https://www.heidisql.com/). But they're all pretty much the same.
+
+2.*Connect to your world database.** If you're able to use the program at all, you should know where to find the login info.
+
+3. **Time for data entry!**
+
+Start comparing your copied XML profile to the database structure.
+
+- Sometimes columns will have slightly **different names,** try to find them and rename them in the PROFILE **(never edit the database structure!)**
+- Sometimes values will are moved to **different tables**. if you're doing creatures you might look for tables named `creature_template_addon` or `creature_queststarter` -- generaly anything with `creature_xxxx`
+- Any values that don't exist should be removed (though usually they're simply renamed or moved, unless you're on a lower version of WoW)
+- You may also have to **add values** that are not listed in your profile but are listed in the database structure. Look at the Value Bindings below to see if the program has a user-input value for them.
+
+If there is no value binding for them, check the database to see if there's a **default value**. This is usually the case since there are many irrelevant or implied values.
+
+And finally:
+- **Test often.** 
+
+You will need to restart TrinityCreator when you first create your profile before it shows up.
+
+After that it will reload every time you try to export. So you won't need to restart Trinity Creator every time. 
+
+You can simply export empty quests/items/etc (preferably on a world DB you don't care about) and see which errors you get.
+
+You'll usually get useful information from any errors about which columns "don't exist" so you know which columns to look for (or remove if you're feeling lazy)
 
 
 # Value Bindings
+This is a list of value binding keys and the way they're described in the application.
