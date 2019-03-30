@@ -1,18 +1,23 @@
-# Introduction
-Since v1.1 you're able to (relatively) easily add support for emulators which are not supported by default, rather than having to rely on me to maybe eventually make them.
+# tl;dr
+Copy an original profile and modify the elements to mirror your emulator's DB structure, using the value bindings at the bottom of this page for any missing elements and moving them to different tables when needed.
 
-This program has a lot of dodgy code because I used it as an educational project where I tested new programming techniques I was learning at the time and underestimated the amount of data entry involved. So pre-v1.1 it was near impossible to figure out how to create a hard-coded profile unless you're me.
+# Introduction
+Since v1.1 you're able to (relatively) easily add support for emulators which are not supported by default, rather than having to rely on me to eventually make them (maybe).
+
+This program has a lot of dodgy code because I used it as an educational project for testing new programming techniques I was learning at the time. So pre-v1.1 it was near impossible to figure out how to create a hard-coded profile unless you're me.
 
 Now with XML profiles, it is still rather time consuming but at least this program doesn't become obsolete after a few years like every other emu creator tool.
 
 # Before you get started
-* Use Google. Maybe someone else has already shared a profile for your emulator & version.
-* If you have a working profile, please feel free to add it to this project and help others as well.
+* Use Google. Maybe someone else has already shared a profile for your emulator & WoW/DB version.
+* If you create a working profile, please feel free to add it to this project and help others as well.
 
 
 # Getting started
 ### Open the Trinity Creator installation directory
-This is usually "C:\Program Files (x86)\Trinity Creator" unless you chose another location.
+This is usually "C:\Program Files (x86)\Trinity Creator" unless you chose another install location.
+
+If it's not there and you can't find it, the simplest solution (for me to explain) is to simply uninstall & reinstall the program.
 
 
 ### Open the "Profiles" directory
@@ -21,7 +26,7 @@ You may have to [update manually](https://github.com/Nadromar/TrinityCreator/rel
 
 
 ### Copy a profile or create a new one
-**IMPORTANT: Do not edit an original profile without copying it first as any TrinityCreator update will likely overwrite your changes.**
+**IMPORTANT: Do not edit an original profile without copying it first. TrinityCreator updates will likely overwrite your changes if you don't copy it.**
 
 Instead it's recommended that you copy an original profile and edit that instead, since so many emulators are forks of forks of the original Mangos.
 
@@ -31,9 +36,9 @@ Instead it's recommended that you copy an original profile and edit that instead
 It's recommended to add Custom since otherwise there's a chance I may release a profile with the same name that overwrites it. We obviously don't want that.
 
 
-Alternatively you can create your own profile with and set the value bindings yourself from scratch with the information below.
+Alternatively you can create your own profile and set the value bindings yourself from scratch with the information at the bottom.
 
-# Understanding how a profile works
+# Understanding how profiles work
 All profiles should conform to the following structure:
 ### Profile Structure
 ```xml
@@ -44,6 +49,7 @@ All profiles should conform to the following structure:
 		<Table Name="creature_template">
 			<entry>{Id}</entry>
 			<Attack_Bonus quotes="false">1.123</Attack_Bonus>
+			<Name>This is a string constant</Name>
 			...
 		</Table>
 		<Table Name="creature_template_addon">
@@ -72,16 +78,19 @@ All profiles should conform to the following structure:
 ```
 
 ### Structure Meaning
-Let's look at the first lines of that to determine what these mean.
+Let's look at the first lines of that structure and figure out what it all means.
 
 **Profile Info**
 
 `<TrinityCreatorProfile EmulatorName="TrinityCore" DatabaseVersionIdentifier="3.3.5a-64">`
 
-This defines the XML file as an emulator profile.
+This defines the XML file as a TrinityCreator emulator profile.
+
 `EmulatorName` and `DatabaseVersionIdentifier` are displayed in the application so you (or another user) know what the profile is for.
 
-Duplicate names and DB versions are fine since the application selects the profile based on file name, however, not recommended for obvious reasons.
+You're free to make these values whatever you want, it's only for display purposes.
+
+Duplicate names and DB versions are fine since the application selects the profile based on file name. However duplicate names are not recommended for obvious reasons.
 
 **Creator Tab**
 
@@ -93,9 +102,11 @@ You don't have to support all the tabs. If a tab is not supported, the user will
 
 `<Table Name="creature_template">`
 
-`Table` indicates that all child values will be exported to the database table with `Name`.
+`Table` indicates that all child values will be exported to the database table with the `<Table>`'s `Name`.
 
-You can have multiple `Table`s as this is required for some values on some emulators, but it's not required.
+You can have multiple `Table`s per TrinityGroup as this is required for some values on most emulators, but it's not required.
+
+**IMPORTANT NOTE:** The names of `TrinityItem`, `TrinityQuest`, etc must remain the same for the profile to work. It's not in reference to your emulator's name but to the class in TrinityCreator it gets it's data from.
 
 **User-input values**
 
@@ -104,7 +115,7 @@ You can have multiple `Table`s as this is required for some values on some emula
 `<entry>` indicates the name of the database column.
 `{Id}` indicates that will use the user-input value corresponding with the value binding that conforms to the key Id. 
 
-You can find a list of these value bindings below.
+You can find a list of these value bindings at the bottom of this page.
 
 **Constant values**
 
@@ -112,9 +123,12 @@ You can find a list of these value bindings below.
 
 `Name` indicates (once again) the column name in the database.
 
-`quotes="false"` indicates that the value should be exported to an SQL query as a numeric value rather than a string. By default quotes is implicitly true - so you only have to add this part value is not a string.
 
 `1.123` indicates the value of your constant. This is useful if your emulator requires a value that's not provided by TrinityCreator and the database doesn't provide a default value.
+
+`quotes="false"` indicates that the value should be exported to an SQL query as a numeric value rather than a string. By default quotes is implicitly true - so you only have to add this part value is not a string.
+
+Note about constant strings: They will also be cleaned for escape characters. For example "It's sunny outside" would export just fine.
 
 A string constant would look like this: `<Name>Every Item Has This Name LOL</Name>` 
 
@@ -123,7 +137,7 @@ Constants are distinguishable from user-input values by their lack of `{}`.
 
 # Creating an emulator profile
 This is where the boring data-entry work comes in. I'll explain the approach I usually take.
-1. **Open your preferred database editor.** For this tutorial I'll be using [HeidiSQL](https://www.heidisql.com/). But they're all pretty much the same.
+1. **Open your preferred database editor.** I'll use [HeidiSQL](https://www.heidisql.com/). But they're all pretty much the same.
 
 2.*Connect to your world database.** If you're able to use the program at all, you should know where to find the login info.
 
@@ -131,19 +145,19 @@ This is where the boring data-entry work comes in. I'll explain the approach I u
 
 Start comparing your copied XML profile to the database structure.
 
-- Sometimes columns will have slightly **different names,** try to find them and rename them in the PROFILE **(never edit the database structure!)**
-- Sometimes values will are moved to **different tables**. if you're doing creatures you might look for tables named `creature_template_addon` or `creature_queststarter` -- generaly anything with `creature_xxxx`
-- Any values that don't exist should be removed (though usually they're simply renamed or moved, unless you're on a lower version of WoW)
+- Columns mighthave slightly **different names**, try to find them and rename them in the PROFILE **(never edit the database structure!)**
+- Columns might be placed in **different tables**. if you're doing creatures you might look for tables named `creature_template_addon` or `creature_queststarter` -- generaly anything with `creature_xxxx`
+- Any values that you can't find should be removed or commented out. Usually they're simply renamed or moved, unless you're on a lower version of WoW.
 - You may also have to **add values** that are not listed in your profile but are listed in the database structure. Look at the Value Bindings below to see if the program has a user-input value for them.
 
-If there is no value binding for them, check the database to see if there's a **default value**. This is usually the case since there are many irrelevant or implied values.
+If there is no value binding for them, check the database to see if there's a **default value**. This is usually the case since there are many irrelevant or implied values. If this is the case, you don't need to include them in your profile.
 
 And finally:
 - **Test often.** 
 
 You will need to restart TrinityCreator when you first create your profile before it shows up.
 
-After that it will reload every time you try to export. So you won't need to restart Trinity Creator every time. 
+After that it will load up the profile every time you try to export. So you won't need to restart Trinity Creator every time, just save the profile & export. 
 
 You can simply export empty quests/items/etc (preferably on a world DB you don't care about) and see which errors you get.
 
