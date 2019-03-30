@@ -172,3 +172,98 @@ You'll usually get useful information from any errors about which columns "don't
 
 # Value Bindings
 This is a list of value binding keys and the way they're described in the application.
+
+If the meaning of a value is unclear, find the equivalent for your emulator through the [TrinityCore Wiki](https://trinitycore.atlassian.net/wiki/spaces/tc/pages/74663833/World+3.3.5).
+Usually the value binding name matches the column name on the wiki
+
+Note that these are not case-sensitive. However I'll be writing them down as they were originally copied from the TrinityCore database.
+
+### TrinityItem
+**{EntryId}** Called entry or id depending on the emulator/table
+
+**{Name}**
+
+**{Quote}** also called Description
+
+**{Class}**
+
+**{ItemSubClass}**
+
+**{DisplayId}**
+
+**{Quality}**
+
+**{Binds}** also called bonding
+
+**{MinLevel}** also called RequiredLevel
+
+**{MaxAllowed}** also called maxcount
+
+**{AllowableClass}** outputs the bitmask value
+
+**{AllowableRace}** same here
+
+**{ValueBuy}** in copper
+
+**{ValueSell}** in copper
+
+**{InventoryType}** non-equipable, armor, shield, bag, etc...
+
+**{Material}** outputs the material Id
+
+**{Sheath}**
+
+**{Flags}** Outputs the bitmask value
+
+**{BuyCount}**
+
+**{Stackable}**
+
+**{ContainerSlots}**
+
+**{MinDamage}**
+
+**{MaxDamage}**
+
+**{DamageType}**
+
+dmg_xxxxx may also exist but is not supported by TrinityCreator. This will need to be added manually
+
+**{Delay}** weapon delay in MS
+
+**{MaxDurability}**
+
+**{ItemLevel}**
+
+**{Brmor}**
+
+**{Block}**
+
+**{BagFamily}**
+
+**{socketBonus}**
+
+**{FlagsExtra}** outputs bitmask value
+
+**{StatsCount}**
+
+**{ItemLevel}** 3.3.5a+ item level
+
+### Special Cases (Look at the bottom of this page to understand how these work)
+
+**Gems (Dynamic Data Control)**
+
+`<DDC keyPrefix="socketColor_" valuePrefix="socketContent_">{GemSockets}</DDC>`
+
+This will output tables like so:
+socketColor_1, socketContent_1, socketColor_2, ...
+
+
+**Stats (Dynamic Data Control)**
+
+`<DDC keyPrefix="stat_type" valuePrefix="stat_type">{Stats}</DDC>`
+
+**Resistance (Dynamic Data Control)**
+
+`<DDC type="description" keyPrefix="stat_type" key valuePrefix="stat_type">{Resistances}</DDC>` ??? wat... good night
+
