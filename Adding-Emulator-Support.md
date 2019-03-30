@@ -1,19 +1,25 @@
-# tl;dr
+# Importing a profile
+Simply copy the file to `YourTrinityCreatorInstallationDirectory\Profiles` and restart the application.
+
+Then select the profile in the top menu under `Select Emulators` and get creating!
+
+# Creating a profile
+## tl;dr
 Copy an original profile and modify the elements to mirror your emulator's DB structure, using the value bindings at the bottom of this page for any missing elements and moving them to different tables when needed.
 
-# Introduction
+## Introduction
 Since v1.1 you're able to (relatively) easily add support for emulators which are not supported by default, rather than having to rely on me to eventually make them (maybe).
 
 This program has a lot of dodgy code because I used it as an educational project for testing new programming techniques I was learning at the time. So pre-v1.1 it was near impossible to figure out how to create a hard-coded profile unless you're me.
 
 Now with XML profiles, it is still rather time consuming but at least this program doesn't become obsolete after a few years like every other emu creator tool.
 
-# Before you get started
+## Before you get started
 * Use Google. Maybe someone else has already shared a profile for your emulator & WoW/DB version.
 * If you create a working profile, please feel free to add it to this project and help others as well.
 
 
-# Getting started
+## Getting started
 ### Open the Trinity Creator installation directory
 This is usually "C:\Program Files (x86)\Trinity Creator" unless you chose another install location.
 
@@ -38,7 +44,7 @@ It's recommended to add Custom since otherwise there's a chance I may release a 
 
 Alternatively you can create your own profile and set the value bindings yourself from scratch with the information at the bottom.
 
-# Understanding how profiles work
+## Understanding how profiles work
 All profiles should conform to the following structure:
 ### Profile Structure
 ```xml
