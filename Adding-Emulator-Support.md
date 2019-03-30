@@ -33,4 +33,89 @@ It's recommended to add Custom since otherwise there's a chance I may release a 
 
 Alternatively you can create your own profile with and set the value bindings yourself from scratch with the information below.
 
+# Understanding how a profile works
+All profiles should conform to the following structure:
+### Profile Structure
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- More info: https://github.com/Nadromar/TrinityCreator/wiki/Adding-Emulator-Support -->
+<TrinityCreatorProfile EmulatorName="TrinityCore" DatabaseVersionIdentifier="3.3.5a-64">
+	<TrinityItem>
+		<Table Name="creature_template">
+			<entry>{Id}</entry>
+			<Attack_Bonus quotes="false">1.123</Attack_Bonus>
+			...
+		</Table>
+		<Table Name="creature_template_addon">
+			<entry>{Id}</entry>
+			...
+		</Table>
+	</TrinityItem>
+	<TrinityQuest>
+		<Table Name="quest_template">
+			<entry>{Id}</entry>
+			...
+		</Table>
+		...
+	</TrinityQuest>
+	<TrinityCreature>
+		...
+	</TrinityCreature>
+	<TrinityLoot>
+		...
+	</TrinityLoot>
+	<TrinityVendor>
+		...
+	</TrinityVendor>
+	...
+</TrinityCreatorProfile>
+```
+
+### Structure Meaning
+Let's look at the first lines of that to determine what these mean.
+
+**Profile Info**
+
+`<TrinityCreatorProfile EmulatorName="TrinityCore" DatabaseVersionIdentifier="3.3.5a-64">`
+
+This defines the XML file as an emulator profile.
+`EmulatorName` and `DatabaseVersionIdentifier` are displayed in the application so you (or another user) know what the profile is for.
+
+Duplicate names and DB versions are fine since the application selects the profile based on file name, however, not recommended for obvious reasons.
+
+**Creator Tab**
+
+`<TrinityItem>` indicates that it will use information from the Item Creator tab.
+
+**Database Table**
+
+`<Table Name="creature_template">`
+
+`Table` indicates that all child values will be exported to the database table with `Name`.
+
+You can have multiple `Table`s as this is required for some values on some emulators, but it's not required.
+
+**User-input values**
+
+`<entry>{Id}</entry>` 
+`<entry>` indicates the name of the database column.
+`{Id}` indicates that will use the user-input value corresponding with the value binding that conforms to the key Id. 
+
+You can find a list of these value bindings below.
+
+**Constant values**
+
+`<Attack_Bonus quotes="false">1.123</Attack_Bonus>` 
+
+`Name` indicates (once again) the column name in the database.
+
+`quotes="false"` indicates that the value should be exported to an SQL query as a numeric value rather than a string. By default quotes is implicitly true - so you only have to add this part value is not a string.
+
+`1.123` indicates the value of your constant. This is useful if your emulator requires a value that's not provided by TrinityCreator and the database doesn't provide a default value.
+
+A string constant would look like this: `<Name>Every Item Has This Name LOL</Name>` 
+
+
+
+
 # Value Bindings
