@@ -1,37 +1,49 @@
-# Importing a profile
-Simply copy the file to `YourTrinityCreatorInstallationDirectory\Profiles` and restart the application.
 
-Then select the profile in the top menu under `Select Emulators` and get creating!
+# Importing a profile
+You found an unofficial emulator profile online or and would like to add use it with TrinityCreator.
+
+Simply copy the file to `My Documents\TrinityCreator\Profiles`.
+
+Then select the profile in the top menu under `Config > Choose Emulator Profile` and get creating!
 
 # Creating a profile
 ## tl;dr
-Copy an original profile and modify the elements to mirror your emulator's DB structure, using the value bindings at the bottom of this page for any missing elements and moving them to different tables when needed.
+Most emulators are forks from eachother and have a similar database structure. So it's recommended to modify an [existing profile](https://github.com/NotCoffee418/TrinityCreatorProfiles) rather than creating a fresh one.
+1. Go to the top menu and click on `Advanced Tools > Profile Creator`.
+2. Either `Load profile from file` to modify an existing profile or create one from scratch.
 
-## Introduction
-Since v1.1 you're able to (relatively) easily add support for emulators which are not supported by default, rather than having to rely on me to eventually make them (maybe).
+Notes:
+- You don't need all fields. Some are intended to support different database structures and contradict eachother. (See below)
+- Make sure to change the profile info to accurately describe which profile it supports.
+- Revisions should only be used when adding new functionality or fixing a bug. If your emulator has changed it's database structure in an update, you should create a new profile for this version.
+## Video Tutorial
+[![Video Tutorial](http://img.youtube.com/vi/UNXz33NpTf0/0.jpg)](http://www.youtube.com/watch?v=UNXz33NpTf0 "Trinity Creator: Adding Emulator Support using the Profile Creator tool")
+## Long version
+### Introduction
+Since v1.1 you're able to (relatively) easily add support for emulators which are not supported by default, rather than having to rely on me adding support for your specific version of an emulator.
 
-This program has a lot of dodgy code because I used it as an educational project for testing new programming techniques I was learning at the time. So pre-v1.1 it was near impossible to figure out how to create a hard-coded profile unless you're me.
+There are few restrictions, however some tools may not work for newer versions of the game (Cataclysm and newer) since these often require additional non-default data that the application cannot provide at this time.
 
-Now with XML profiles, it is still rather time consuming but at least this program doesn't become obsolete after a few years like every other emu creator tool.
+In the Profile Creator tool you can view all the fields that Trinity Creator can export. Aside from those you can also export blank fields and duplicate fields for databases that don't provide default values for unsupported columns.
 
-## Before you get started
+### Before you get started
 * Use Google. Maybe someone else has already shared a profile for your emulator & WoW/DB version.
-* If you create a working profile, please feel free to add it to this project and help others as well.
+* If you create a working profile, please feel free to add it with a pull request or by [opening an issue](https://github.com/NotCoffee418/TrinityCreatorProfiles/issues/new) with the profile file attached.
 
 
-## Getting started
-### Open the Trinity Creator installation directory
+### Getting started (NOT UPDATED YET!!! INACCURATE BELOW THIS POINT)
+#### Open the Trinity Creator installation directory
 This is usually "C:\Program Files (x86)\Trinity Creator" unless you chose another install location.
 
 If it's not there and you can't find it, the simplest solution (for me to explain) is to simply uninstall & reinstall the program.
 
 
-### Open the "Profiles" directory
+#### Open the "Profiles" directory
 If you don't see a profiles directory, make sure you're on TrinityCreator v1.1 or newer.
 You may have to [update manually](https://github.com/Nadromar/TrinityCreator/releases).
 
 
-### Copy a profile or create a new one
+#### Copy a profile or create a new one
 **IMPORTANT: Do not edit an original profile without copying it first. TrinityCreator updates will likely overwrite your changes if you don't copy it.**
 
 Instead it's recommended that you copy an original profile and edit that instead, since so many emulators are forks of forks of the original Mangos.
@@ -44,9 +56,9 @@ It's recommended to add Custom since otherwise there's a chance I may release a 
 
 Alternatively you can create your own profile and set the value bindings yourself from scratch with the information at the bottom.
 
-## Understanding how profiles work
+### Understanding how profiles work
 All profiles should conform to the following structure:
-### Profile Structure
+#### Profile Structure
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- More info: https://github.com/Nadromar/TrinityCreator/wiki/Adding-Emulator-Support -->
@@ -83,7 +95,7 @@ All profiles should conform to the following structure:
 </TrinityCreatorProfile>
 ```
 
-### Structure Meaning
+#### Structure Meaning
 Let's look at the first lines of that structure and figure out what it all means.
 
 **Profile Info**
@@ -141,7 +153,7 @@ A string constant would look like this: `<Name>Every Item Has This Name LOL</Nam
 Constants are distinguishable from user-input values by their lack of `{}`.
 
 
-# Creating an emulator profile
+## Creating an emulator profile
 This is where the boring data-entry work comes in. I'll explain the approach I usually take.
 1. **Open your preferred database editor.** I'll use [HeidiSQL](https://www.heidisql.com/). But they're all pretty much the same.
 
@@ -170,7 +182,7 @@ You can simply export empty quests/items/etc (preferably on a world DB you don't
 You'll usually get useful information from any errors about which columns "don't exist" so you know which columns to look for (or remove if you're feeling lazy)
 
 
-# Value Bindings
+## Value Bindings
 This is a list of value binding keys and the way they're described in the application.
 
 If the meaning of a value is unclear, find the equivalent for your emulator through the [TrinityCore Wiki](https://trinitycore.atlassian.net/wiki/spaces/tc/pages/74663833/World+3.3.5).
