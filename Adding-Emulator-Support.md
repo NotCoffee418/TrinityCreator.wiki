@@ -119,59 +119,11 @@ There are only three valid options for `Empty`
 This will also support custom default values at some point in the future. Please open a ticket if you have need for this feature.
 
 
-### Creating a profile
+### Profile Structure
 
-All profile files will look something like this when saved:
-#### Profile Structure
-```json
-{
-  "Name": "Profile Name",
-  "EmulatorName": "TrinityCore",
-  "GameVersion": "3.3.5a",
-  "DatabaseVersion": "Database version or date",
-  "Revision": 5,
-  "Author": "Author Name",
-  "UpdateUrl": "Optional URL where users can manually download updates",
-  "Creature": {
-    "creature_template": {
-      "Entry": "entry",
-      "ModelId1": "modelid1",
-    },
-    "creature_template_addon": {
-      "Mount": "mount",
-	  ...
-    }
-  },
-  "Quest": {
-    "quest_template": {
-      "EntryId": "ID",
-      ...
-    },
-    ...
-  },
-  "Item": {
-    ...
-  },
-  "Loot": {
-    "%t_loot_template": {
-      "Entry": "Entry",
-      ...
-    }
-  },
-  "Vendor": {
-    ...
-  },
-  "LookupTool": {},
-  "CustomFields": {    
-    "creature_template_addon": {
-      "Creature.Entry": "entry"
-    },
-    ...
-  }
-}
-```
+All profile files will look something like [this](https://github.com/NotCoffee418/TrinityCreatorProfiles/blob/master/NotCoffee418-TC335a202001.json) when saved.
 
-#### Structure Meaning
+**Structure Meaning**
 Unlike the Profile Creator UI, data is structured like so:
 
 ```
@@ -202,8 +154,40 @@ This makes editing the file after creation easier if you prefer not to load up t
 - If you're not sure if a column is what you're looking for, [check this page](https://trinitycore.atlassian.net/wiki/spaces/tc/pages/2130013/World) for reference.
 - Columns might be placed in **different tables**. if you're doing creatures you might look for tables named 
 
+## Exceptional columns
+There's a few rows you need to skip depending on which emulator you use.
+If you have to use the row on the left, uncheck the ones on the right and vice versa.
 
-**Testing:**
+**Creature Resistance**
+The seperate table equivalent will never need a customfield to be added. This is already done by `ResistanceCreatureId`.
+| In Primary Table | In Seperate Table |
+|--|--|
+| HolyResistance | ResistanceCreatureId |
+| FireResistance | ResistanceSchool |
+| NatureResistance | ResistanceAmount |
+| FrostResistance | |
+| ShadowResistance | |
+| ArcaneResistance | |
+
+**Creature Spells**
+The seperate table equivalent will never need a customfield to be added. This is already done by `SpellCreatureID`.
+| In Primary Table | In Seperate Table |
+|--|--|
+| Spell1| SpellCreatureID|
+| Spell2| SpellSpell|
+| Spell3| SpellIndex|
+| Spell4| |
+| Spell5| |
+| Spell6| |
+| Spell7| |
+| Spell8| |
+
+**Creature Modifiers**
+Older emulators tend to use hardcoded damage (MinDmg-MaxDmg), health (MinLevelHealth-MaxLevelHealth, etc.)
+Newer ones will usually rely on Modifiers (DamageModifier, HealthModifier, etc.)
+You will have to disable whichever ones you don't use.
+
+## Testing
 You can test each creation tool after all of it's values (and custom fields) have been entered.
 Simply save the profile to `My Documents\TrinityCreator\Profiles` and activate the profile in the top menu under `Config > Choose Emulator Profile`.
 
