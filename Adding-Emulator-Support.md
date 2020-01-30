@@ -1,4 +1,5 @@
 
+
 # Importing a profile
 You found an unofficial emulator profile online or and would like to add use it with TrinityCreator.
 
@@ -184,6 +185,18 @@ The seperate table equivalent will never need a customfield to be added. This is
 | Spell6| |
 | Spell7| |
 | Spell8| |
+
+**Creature InhabitType**
+The seperate table equivalent will never need a customfield to be added. This is already done by `SpellCreatureID`.
+InhabitType (in primary table) exports as a bitmask. While the alternative version uses seperate columns exporting values as 0 or 1.
+In Seperate Table usually places them in creature_template_movement.
+
+| In Primary Table | In Seperate Table |
+|--|--|
+| InhabitType| InhabitCreatureID|
+| | InhabitGround|
+| | InhabitWater|
+| | InhabitFlight|
 
 **Creature Modifiers**
 Older emulators tend to use hardcoded damage (MinDmg-MaxDmg), health (MinLevelHealth-MaxLevelHealth, etc.)
