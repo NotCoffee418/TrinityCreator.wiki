@@ -31,90 +31,101 @@ In the Profile Creator tool you can view all the fields that Trinity Creator can
 * If you create a working profile, please feel free to add it with a pull request or by [opening an issue](https://github.com/NotCoffee418/TrinityCreatorProfiles/issues/new) with the profile file attached.
 
 
-### Getting started (NOT UPDATED YET!!! INACCURATE BELOW THIS POINT)
-#### Open the Trinity Creator installation directory
-This is usually "C:\Program Files (x86)\Trinity Creator" unless you chose another install location.
+### Getting started
+1. Open Profile Creator tool. You can find it inside Trinity Creator at the top menu under `Advanced Tools > Profile Creator`.
+2. a) Skip the next steps if you're creating a profile from scratch
+b) [Find a profile](https://github.com/NotCoffee418/TrinityCreatorProfiles) that's similar to your emulator.
+eg. If you want to support a repack forked from TrinityCore 3.3.5a then pick the TrinityCore 3.3.5a profile.
+3. Download the profile to `My Documents\TrinityCore\Profiles`.
+You can do this by clicking the profile, Right-clicking the "Raw" button at the top right > "Save link as".
+4. In the Profile Creator click on `Load profile from file` and select the downloaded profile.
 
-If it's not there and you can't find it, the simplest solution (for me to explain) is to simply uninstall & reinstall the program.
+### Creating a profile
+**Profile Info**
 
+Profile Info is mostly explanatory. It's the identifying information for the profile that shows up in the Profile Selection menu.
 
-#### Open the "Profiles" directory
-If you don't see a profiles directory, make sure you're on TrinityCreator v1.1 or newer.
-You may have to [update manually](https://github.com/Nadromar/TrinityCreator/releases).
+`GameVersion` is the one exception. It MUST conform to these requirements or the application will start throwing errors.
 
+Requirements: 
+- Must contain `.`
+- Everything before the first `.` must be numeric (int parsable).
 
-#### Copy a profile or create a new one
-**IMPORTANT: Do not edit an original profile without copying it first. TrinityCreator updates will likely overwrite your changes if you don't copy it.**
+| Acceptable | Not acceptable: |
+|--|--|
+| 1.12 | ~~WoW 1.12~~ |
+| 1.12.2 | ~~335~~ |
+| 3.3.5a | ~~a5.3.3~~ |
 
-Instead it's recommended that you copy an original profile and edit that instead, since so many emulators are forks of forks of the original Mangos.
+**Creator Tabs**
 
-* **Copy a profile:** Choose a profile that matches your WoW version - since again, this will most closely match the emulator you want to support.
+These are `Item`, `Creature`,  `Quest`, `Loot` and`Vendor`. Possibly a few more in the future.
 
-* **Rename it:** Once you've copied the profile, rename the file to "Custom_EmulatorName_112.xml" or something similar.
-It's recommended to add Custom since otherwise there's a chance I may release a profile with the same name that overwrites it. We obviously don't want that.
-
-
-Alternatively you can create your own profile and set the value bindings yourself from scratch with the information at the bottom.
+You will find that these have 4 columns. 3 with a textbox and one with a checkbox.
 
 ### Understanding how profiles work
-All profiles should conform to the following structure:
+All profile files will look something like this when saved:
 #### Profile Structure
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- More info: https://github.com/Nadromar/TrinityCreator/wiki/Adding-Emulator-Support -->
-<TrinityCreatorProfile EmulatorName="TrinityCore" DatabaseVersionIdentifier="3.3.5a-64">
-	<TrinityItem>
-		<Table Name="creature_template">
-			<entry>{Id}</entry>
-			<Attack_Bonus quotes="false">1.123</Attack_Bonus>
-			<Name>This is a string constant</Name>
-			...
-		</Table>
-		<Table Name="creature_template_addon">
-			<entry>{Id}</entry>
-			...
-		</Table>
-	</TrinityItem>
-	<TrinityQuest>
-		<Table Name="quest_template">
-			<entry>{Id}</entry>
-			...
-		</Table>
-		...
-	</TrinityQuest>
-	<TrinityCreature>
-		...
-	</TrinityCreature>
-	<TrinityLoot>
-		...
-	</TrinityLoot>
-	<TrinityVendor>
-		...
-	</TrinityVendor>
+```json
+{
+  "Name": "Profile Name",
+  "EmulatorName": "TrinityCore",
+  "GameVersion": "3.3.5a",
+  "DatabaseVersion": "Database version or date",
+  "Revision": 5,
+  "Author": "Author Name",
+  "UpdateUrl": "Optional URL where users can manually download updates",
+  "Creature": {
+    "creature_template": {
+      "Entry": "entry",
+      "ModelId1": "modelid1",
+    },
+    "creature_template_addon": {
+      "Mount": "mount",
+	  ...
+    }
+  },
+  "Quest": {
+    "quest_template": {
+      "EntryId": "ID",
+      ...
+    },
+    ...
+  },
+  "Item": {
+    ...
+  },
+  "Loot": {
+    "%t_loot_template": {
+      "Entry": "Entry",
+      ...
+    }
+  },
+  "Vendor": {
+    ...
+  },
+  "LookupTool": {},
+  "CustomFields": {    
+    "creature_template_addon": {
+      "Creature.Entry": "entry"
+    },
 	...
-</TrinityCreatorProfile>
+  }
+}
 ```
 
 #### Structure Meaning
 Let's look at the first lines of that structure and figure out what it all means.
 
-**Profile Info**
 
-`<TrinityCreatorProfile EmulatorName="TrinityCore" DatabaseVersionIdentifier="3.3.5a-64">`
 
-This defines the XML file as a TrinityCreator emulator profile.
 
-`EmulatorName` and `DatabaseVersionIdentifier` are displayed in the application so you (or another user) know what the profile is for.
 
-You're free to make these values whatever you want, it's only for display purposes.
 
-Duplicate names and DB versions are fine since the application selects the profile based on file name. However duplicate names are not recommended for obvious reasons.
 
-**Creator Tab**
 
-`<TrinityItem>` indicates that it will use information from the Item Creator tab.
 
-You don't have to support all the tabs. If a tab is not supported, the user will simply receive an error explaining that this is not implemented yet.
+
 
 **Database Table**
 
