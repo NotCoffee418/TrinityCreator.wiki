@@ -8,7 +8,7 @@ Then select the profile in the top menu under `Config > Choose Emulator Profile`
 
 # Creating a profile
 ## tl;dr
-Most emulators are forks from eachother and have a similar database structure. So it's recommended to modify an [existing profile](https://github.com/NotCoffee418/TrinityCreatorProfiles) rather than creating a fresh one.
+Most emulators are forks from each other and have a similar database structure. So it's recommended to modify an [existing profile](https://github.com/NotCoffee418/TrinityCreatorProfiles) rather than creating a fresh one.
 1. Go to the top menu and click on `Advanced Tools > Profile Creator`.
 2. Either `Load profile from file` to modify an existing profile or create one from scratch.
 3. Save it and share it by [creating an issue](https://github.com/NotCoffee418/TrinityCreatorProfiles/issues/new) and attaching the profile in a zip.
@@ -63,6 +63,7 @@ Requirements:
 These are `Item`, `Creature`,  `Quest`, `Loot` and`Vendor`. Possibly a few more in the future.
 You will find that these have 4 columns. 3 with a textbox and one with a checkbox.
 ![TrinityCreator Row](https://user-images.githubusercontent.com/9306304/73416045-f1e55680-4313-11ea-9ea0-6e3747641ba1.JPG)
+
 Each row represents a property in the application that should be exported to a specific column in your database.
 
 - **First column - AppKey:** 
@@ -112,9 +113,9 @@ Examples: `Creature.Entry`, `Quest.EntryId`, `Item.Entry`
 - **Empty.Type**
 This can be used when an emulator database doesn't provide a default value but requires one to export it. The application will instead export an empty value.
 There are only three valid options for `Empty`
-	- Empty.String (Exports: '')
-	- Empty.Int (Exports: 0)
-	- Empty.Float (Exports: 0)
+	- `Empty.String` (Exports: '')
+	- `Empty.Int` (Exports: `0`)
+	- `Empty.Float` (Exports: `0`)
 
 This will also support custom default values at some point in the future. Please open a ticket if you have need for this feature.
 
@@ -160,17 +161,19 @@ If you have to use the row on the left, uncheck the ones on the right and vice v
 
 **Creature Resistance**
 The seperate table equivalent will never need a customfield to be added. This is already done by `ResistanceCreatureId`.
+
 | In Primary Table | In Seperate Table |
 |--|--|
 | HolyResistance | ResistanceCreatureId |
 | FireResistance | ResistanceSchool |
 | NatureResistance | ResistanceAmount |
-| FrostResistance | |
-| ShadowResistance | |
-| ArcaneResistance | |
+| FrostResistance |  |
+| ShadowResistance |  |
+| ArcaneResistance |  |
 
 **Creature Spells**
 The seperate table equivalent will never need a customfield to be added. This is already done by `SpellCreatureID`.
+
 | In Primary Table | In Seperate Table |
 |--|--|
 | Spell1| SpellCreatureID|
