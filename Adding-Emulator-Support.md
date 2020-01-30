@@ -11,6 +11,7 @@ Then select the profile in the top menu under `Config > Choose Emulator Profile`
 Most emulators are forks from eachother and have a similar database structure. So it's recommended to modify an [existing profile](https://github.com/NotCoffee418/TrinityCreatorProfiles) rather than creating a fresh one.
 1. Go to the top menu and click on `Advanced Tools > Profile Creator`.
 2. Either `Load profile from file` to modify an existing profile or create one from scratch.
+3. Save it and share it by [creating an issue](https://github.com/NotCoffee418/TrinityCreatorProfiles/issues/new) and attaching the profile in a zip.
 
 Notes:
 - You don't need all fields. Some are intended to support different database structures and contradict eachother. (See below)
@@ -18,6 +19,7 @@ Notes:
 - Revisions should only be used when adding new functionality or fixing a bug. If your emulator has changed it's database structure in an update, you should create a new profile for this version.
 ## Video Tutorial
 [![Video Tutorial](http://img.youtube.com/vi/UNXz33NpTf0/0.jpg)](http://www.youtube.com/watch?v=UNXz33NpTf0 "Trinity Creator: Adding Emulator Support using the Profile Creator tool")
+
 ## Long version
 ### Introduction
 Since v1.1 you're able to (relatively) easily add support for emulators which are not supported by default, rather than having to rely on me adding support for your specific version of an emulator.
@@ -39,8 +41,7 @@ eg. If you want to support a repack forked from TrinityCore 3.3.5a then pick the
 3. Download the profile to `My Documents\TrinityCore\Profiles`.
 You can do this by clicking the profile, Right-clicking the "Raw" button at the top right > "Save link as".
 4. In the Profile Creator click on `Load profile from file` and select the downloaded profile.
-
-### Creating a profile
+### Understanding how profiles work
 **Profile Info**
 
 Profile Info is mostly explanatory. It's the identifying information for the profile that shows up in the Profile Selection menu.
@@ -60,10 +61,66 @@ Requirements:
 **Creator Tabs**
 
 These are `Item`, `Creature`,  `Quest`, `Loot` and`Vendor`. Possibly a few more in the future.
-
 You will find that these have 4 columns. 3 with a textbox and one with a checkbox.
+![TrinityCreator Row](https://user-images.githubusercontent.com/9306304/73416045-f1e55680-4313-11ea-9ea0-6e3747641ba1.JPG)
+Each row represents a property in the application that should be exported to a specific column in your database.
 
-### Understanding how profiles work
+- **First column - AppKey:** 
+It's what the application calls the property.
+It's entered into the profile creator by the application itself and can be referenced by custom fields (see below).
+It's used to know which value to grab from the creator tools and place into the database.
+- **Second column - SqlKey:**
+This is the column name in your emulator's database.
+You will need to find the correct column where you want the value to be placed.
+This is often the same a the AppKey but not always, hence the need for these profiles.
+- **Third column - Table Name:**
+This is where the name of the table where the SqlKey is found. Pretty straightforward with one peculiarity:
+	- Wildcard: `%t` can be used as a wildcard when applicable. Currently this only applies to `Loot`.
+	Loot has multiple tables with the same structure. Disenchanting, fishing, skinning and other loot.
+	Using `%t` will replace `%t` with  the correct word depending on what the user selects.
+	In most cases the loot table name should simply be: `%t_loot_template`.
+- **Fourth column - Disable**
+Unchecking this box will prevent the application from exporting the value related to it's AppKey.
+You will need to do this in some special cases (see below) or when functionality simply isn't supported. For example AppKeys related to gems would need to be disabled for a 1.12 profile.
+
+**Custom Fields**
+  
+__You will need to use this__ on most emulators that have columns required by the application scattered across different tables.
+These are similar to the creator tab's columns with the exception that the AppKey can be manually defined.
+They can be used to duplicate data in another column. This is primarily used to set the creation id in `addon` tables since Trinity Creator has no way of knowing what the id of `addon` and other tables is and can't do it automatically.
+
+![enter image description here](https://user-images.githubusercontent.com/9306304/73417188-88674700-4317-11ea-8338-ae1ccccb2cef.png)
+
+Example: 
+Not using custom fields on creature_equipment_template would result in a query like this:
+`INSERT INTO creature_equip_template (Weapon1, Weapon2, Weapon3) ...`
+While we need a query like this for the emulator to understand which creature this data is for:
+`INSERT INTO creature_equip_template (CreatureID, Weapon1, Weapon2, Weapon3) ...`
+
+We can easily resolve that by referencing an AppKey in the AppKey field like so:
+![enter image description here](https://user-images.githubusercontent.com/9306304/73417629-142da300-4319-11ea-84d2-7b9700c3cebe.png)
+
+The SqlKey, TableName and Disable keys are fair game to do with what you want, but the AppKey field in Custom Fields must be one of the following formats:
+
+ - **Tool.AppKey**
+Tool: This can only be `Item`, `Quest` or `Creature`. Other tools don't currently support this.
+AppKey: This is the AppKey found in the creator tabs above.
+Examples: `Creature.Entry`, `Quest.EntryId`, `Item.Entry`
+**NOTE**: Item and Creature's AppKey is Entry while Quest's is Entry**Id**. You can scroll up in the profile creator for reference.
+**NOTE**: These are **case-sensitive**. Mistype their case and your custom ID simply won't export.
+
+- **Empty.Type**
+This can be used when an emulator database doesn't provide a default value but requires one to export it. The application will instead export an empty value.
+There are only three valid options for `Empty`
+	- Empty.String (Exports: '')
+	- Empty.Int (Exports: 0)
+	- Empty.Float (Exports: 0)
+
+This will also support custom default values at some point in the future. Please open a ticket if you have need for this feature.
+
+
+### Creating a profile
+
 All profile files will look something like this when saved:
 #### Profile Structure
 ```json
@@ -109,184 +166,46 @@ All profile files will look something like this when saved:
     "creature_template_addon": {
       "Creature.Entry": "entry"
     },
-	...
+    ...
   }
 }
 ```
 
 #### Structure Meaning
-Let's look at the first lines of that structure and figure out what it all means.
+Unlike the Profile Creator UI, data is structured like so:
 
-
-
-
-
-
-
-
-
-
-
-**Database Table**
-
-`<Table Name="creature_template">`
-
-`Table` indicates that all child values will be exported to the database table with the `<Table>`'s `Name`.
-
-You can have multiple `Table`s per TrinityGroup as this is required for some values on most emulators, but it's not required.
-
-**IMPORTANT NOTE:** The names of `TrinityItem`, `TrinityQuest`, etc must remain the same for the profile to work. It's not in reference to your emulator's name but to the class in TrinityCreator it gets it's data from.
-
-**User-input values**
-
-`<entry>{Id}</entry>` 
-
-`<entry>` indicates the name of the database column.
-`{Id}` indicates that will use the user-input value corresponding with the value binding that conforms to the key Id. 
-
-You can find a list of these value bindings at the bottom of this page.
-
-**Constant values**
-
-`<Attack_Bonus quotes="false">1.123</Attack_Bonus>` 
-
-`Name` indicates (once again) the column name in the database.
-
-
-`1.123` indicates the value of your constant. This is useful if your emulator requires a value that's not provided by TrinityCreator and the database doesn't provide a default value.
-
-`quotes="false"` indicates that the value should be exported to an SQL query as a numeric value rather than a string. By default quotes is implicitly true - so you only have to add this part value is not a string.
-
-Note about constant strings: They will also be cleaned for escape characters. For example "It's sunny outside" would export just fine.
-
-A string constant would look like this: `<Name>Every Item Has This Name LOL</Name>` 
-
-Constants are distinguishable from user-input values by their lack of `{}`.
+```
+"ToolName": {    
+    "TableName1": {
+      "AppKey1": "SqlKey1",
+      "AppKey2": "SqlKey2",
+    },
+    "TableName2": {
+      "AppKey3": "SqlKey3",
+      "AppKey4": "SqlKey4",
+    },
+  }
+```
+This makes editing the file after creation easier if you prefer not to load up the UI to fix a typo or to better understand which values are placed in which table.
 
 
 ## Creating an emulator profile
-This is where the boring data-entry work comes in. I'll explain the approach I usually take.
-1. **Open your preferred database editor.** I'll use [HeidiSQL](https://www.heidisql.com/). But they're all pretty much the same.
+1. **Open your preferred database editor.** I'll use [HeidiSQL](https://www.heidisql.com/) or whichever one you prefer. Just don't use ~~Navicat~~ because it likes to break wow emulator databases.
 
-2.*Connect to your world database.** If you're able to use the program at all, you should know where to find the login info.
+2. **Connect to your world database.** You can find the login info in your emulator's World config file.
 
-3. **Time for data entry!**
+3. **Time for data entry!** Start going through the list of AppKeys and find the corresponding SqlKeys (columns) and table names. These are not case sensitive.
 
-Start comparing your copied XML profile to the database structure.
-
-- Columns mighthave slightly **different names**, try to find them and rename them in the PROFILE **(never edit the database structure!)**
-- Columns might be placed in **different tables**. if you're doing creatures you might look for tables named `creature_template_addon` or `creature_queststarter` -- generaly anything with `creature_xxxx`
-- Any values that you can't find should be removed or commented out. Usually they're simply renamed or moved, unless you're on a lower version of WoW.
-- You may also have to **add values** that are not listed in your profile but are listed in the database structure. Look at the Value Bindings below to see if the program has a user-input value for them.
-
-If there is no value binding for them, check the database to see if there's a **default value**. This is usually the case since there are many irrelevant or implied values. If this is the case, you don't need to include them in your profile.
-
-And finally:
-- **Test often.** 
-
-You will need to restart TrinityCreator when you first create your profile before it shows up.
-
-After that it will load up the profile every time you try to export. So you won't need to restart Trinity Creator every time, just save the profile & export. 
-
-You can simply export empty quests/items/etc (preferably on a world DB you don't care about) and see which errors you get.
-
-You'll usually get useful information from any errors about which columns "don't exist" so you know which columns to look for (or remove if you're feeling lazy)
+**Notes:**
+- Columns might have slightly **different names**, try to find them and rename them in the PROFILE **(never edit the database structure!)**`creature_template_addon` or `creature_queststarter` -- generaly anything with `creature_xxxx`
+- Any values that you can't find can be removed or commented out. This will of course remove functionality unless you're dealing with the exceptions listed above. Usually they're simply renamed or moved, unless you're on a lower version of WoW.
+- If you're not sure if a column is what you're looking for, [check this page](https://trinitycore.atlassian.net/wiki/spaces/tc/pages/2130013/World) for reference.
+- Columns might be placed in **different tables**. if you're doing creatures you might look for tables named 
 
 
-## Value Bindings
-This is a list of value binding keys and the way they're described in the application.
+**Testing:**
+You can test each creation tool after all of it's values (and custom fields) have been entered.
+Simply save the profile to `My Documents\TrinityCreator\Profiles` and activate the profile in the top menu under `Config > Choose Emulator Profile`.
 
-If the meaning of a value is unclear, find the equivalent for your emulator through the [TrinityCore Wiki](https://trinitycore.atlassian.net/wiki/spaces/tc/pages/74663833/World+3.3.5).
-Usually the value binding name matches the column name on the wiki
-
-Note that these are not case-sensitive. However I'll be writing them down as they were originally copied from the TrinityCore database.
-
-### TrinityItem
-**{EntryId}** Called entry or id depending on the emulator/table
-
-**{Name}**
-
-**{Quote}** also called Description
-
-**{Class}**
-
-**{ItemSubClass}**
-
-**{DisplayId}**
-
-**{Quality}**
-
-**{Binds}** also called bonding
-
-**{MinLevel}** also called RequiredLevel
-
-**{MaxAllowed}** also called maxcount
-
-**{AllowableClass}** outputs the bitmask value
-
-**{AllowableRace}** same here
-
-**{ValueBuy}** in copper
-
-**{ValueSell}** in copper
-
-**{InventoryType}** non-equipable, armor, shield, bag, etc...
-
-**{Material}** outputs the material Id
-
-**{Sheath}**
-
-**{Flags}** Outputs the bitmask value
-
-**{BuyCount}**
-
-**{Stackable}**
-
-**{ContainerSlots}**
-
-**{MinDamage}**
-
-**{MaxDamage}**
-
-**{DamageType}**
-
-dmg_xxxxx may also exist but is not supported by TrinityCreator. This will need to be added manually
-
-**{Delay}** weapon delay in MS
-
-**{MaxDurability}**
-
-**{ItemLevel}**
-
-**{Brmor}**
-
-**{Block}**
-
-**{BagFamily}**
-
-**{socketBonus}**
-
-**{FlagsExtra}** outputs bitmask value
-
-**{StatsCount}**
-
-**{ItemLevel}** 3.3.5a+ item level
-
-### Special Cases (Look at the bottom of this page to understand how these work)
-
-**Gems (Dynamic Data Control)**
-
-`<DDC keyPrefix="socketColor_" valuePrefix="socketContent_">{GemSockets}</DDC>`
-
-This will output tables like so:
-socketColor_1, socketContent_1, socketColor_2, ...
-
-
-**Stats (Dynamic Data Control)**
-
-`<DDC keyPrefix="stat_type" valuePrefix="stat_type">{Stats}</DDC>`
-
-**Resistance (Dynamic Data Control)**
-
-`<DDC type="description" keyPrefix="stat_type" key valuePrefix="stat_type">{Resistances}</DDC>` ??? wat... good night
-
+Best practice is to test exporting to the database in case of typos. Use a database you don't care about.
+You can also export the structure of your active database (without all the data) and import it into a new testing database.
