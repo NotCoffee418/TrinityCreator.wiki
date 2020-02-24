@@ -19,7 +19,7 @@ Notes:
 - Make sure to change the profile info to accurately describe which profile it supports.
 - Revisions should only be used when adding new functionality or fixing a bug. If your emulator has changed it's database structure in an update, you should create a new profile for this version.
 ## Video Tutorial
-[![Video Tutorial](http://img.youtube.com/vi/UNXz33NpTf0/0.jpg)](http://www.youtube.com/watch?v=UNXz33NpTf0 "Trinity Creator: Adding Emulator Support using the Profile Creator tool")
+[![Video Tutorial](http://img.youtube.com/vi/8urSCzGyqnU/0.jpg)](http://www.youtube.com/watch?v=8urSCzGyqnU"Trinity Creator: Adding Emulator Support using the Profile Creator tool")
 
 ## Long version
 ### Introduction
