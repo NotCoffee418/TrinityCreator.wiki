@@ -49,6 +49,32 @@ Your DBC folder can be found in somewhere in your emulator folder since no emula
 If you're compiling a fresh emulator, follow the installation instructions for your emulator before configuring DBC for Trinity Creator.  
 3. Click Save and close the window.
 
+# Creating
+You can now start using the tool to create items, quests, creatures and more by selecting the approperiate tool in the tab selector at the top.
 
+**Entry ID**  
+It's important that each creation have a unique entry ID. This can be defined on the right side above the Export buttons.  
+It's recommended to start your custom creations far above the blizzard ID's. I like to start at 500000.  
 
+**Display ID**  
+Each item, creature and gameobject you create must have a valid Display ID.  
+You can use the Find button next to the Display ID field to find an item or creature you'd like to clone the appearance of.
+If you want to create a wolf, you can search for wolf, and write out the number under `modelid1` in your display ID field.
+
+# Creation Tools
+More detailed documentation for each creator will be added at a later time.
+
+# Troubleshooting
+### MySQL
+These are some common error people have received when configuring MySQL.  
+
+`Authentication to host 'x' for user 'x' using method 'mysql_native_password' failed`  
+This usually means you entered the wrong username, password or world database name  
+Please make sure there are no typos and that you're using the correct login information as described in the instructions above.  
+
+It can also mean that you're connecting to a remote MySQL server but the MySQL account your server administrator gave you is only configured to run locally or has insufficient permissions remote access to the world database.
+
+`Unable to connect to any of the specified MySQL hosts.`
+This usually means the MySQL server is not running.  
+Turn on your MySQL server as instructed by your emulator or repack distributor.
 
