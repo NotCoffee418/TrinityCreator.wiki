@@ -120,6 +120,32 @@ There are only three valid options for `Empty`
 
 This will also support custom default values at some point in the future. Please open a ticket if you have need for this feature.
 
+### Custom Display Fields
+Using the concept of Custom Fields (see above), you can add custom columns to your export with data input in the UI
+
+#### Definitions
+The appkey contains a lot of information to nake the Custon Display Field do what you need it to.  
+It's split in three parts seperated by a dot.  
+- Creator Type
+	 - Creature
+	 - Item
+	 - Quest
+- Datatype
+	- CustomInt (number)
+	- CustomFloat (comma number)
+	- CustomText	(Text)
+- Display name
+	 - This what the custom display field is described as in the UI
+
+
+#### Example
+Let's say for example, you have modified your emulator to allow for pickpocketing NPCs and want to define the amount you can pickpocket from an NPC using Trinity Creator.
+
+In this example we'll assume this is defined by the column `PickpocketAmount` in the table `creature_template`.
+You can define it in the profile creator like so:
+**AppKey**: Creature.CustomInt.Pickpocket
+**SqlKey**: PickpocketAnount
+**Table**: creature_template
 
 ### Profile Structure
 
